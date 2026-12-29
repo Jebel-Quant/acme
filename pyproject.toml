@@ -53,9 +53,8 @@ search = '(?ms)^\[project\]((?:(?!^\[)[\s\S])*?)^version = "{current_version}"'
 replace = '[project]\1version = "{new_version}"'
 
 [tool.rhiza-task]
-# pytest-rhiza 0.7.0 doctests the README's pycon fences; rhiza-task 1.8.1 still pins 0.6.0.
-# Drop this once the synced rhiza-task pin carries 0.7.0 or later.
-pytest-rhiza = "pytest-rhiza @ git+https://github.com/Jebel-Quant/pytest-rhiza@v0.7.0"
+# rhiza-task still defaults to 0.7.2; drop this pin once its default has caught up.
+pytest-rhiza = "pytest-rhiza==0.9.0"
 
 # CLI default: [] (plus `docutils`, which rhiza-task appends itself because marimo is in
 # the task registry). scipy is BSD-3-Clause, but its wheel's License metadata is the whole
