@@ -6,7 +6,7 @@ import pytest
 import scipy.sparse as sp
 
 import acme as ak
-from acme.solvers.active_set import _direction, solve_qp
+from acme.solvers.active_set import solve_qp
 
 
 def _clarabel(p, q, e, f, g, h):
@@ -146,13 +146,13 @@ def test_invalid_working_set_hints_are_ignored():
     assert res.working_set == [0]
 
 
-def test_direction_below_tolerance_is_stationary():
-    """A Newton step below the step tolerance means stationary (``None``), not a tiny move."""
-    z, x, grad = np.eye(1), np.zeros(1), np.array([1e-6])
-    d, ray = _direction(np.array([[1e12]]), grad, z, x, 1e-9)
-    assert d is None
-    assert ray is False
+def test_a_step_below_tolerance_is_not_taken():
+    """A Newton step below the step tolerance means the point is optimal, not a tiny move."""
+    q = np.array([1e-6])
+    res = solve_qp(np.array([[1e12]]), q)
+    assert res.status == ak.OPTIMAL
+    assert res.x.tolist() == [0.0]
     # the same gradient on a flatter Hessian is a real Newton step
-    d, ray = _direction(np.array([[1.0]]), grad, z, x, 1e-9)
-    np.testing.assert_allclose(d, [-1e-6])
-    assert ray is False
+    res = solve_qp(np.array([[1.0]]), q)
+    assert res.status == ak.OPTIMAL
+    np.testing.assert_allclose(res.x, [-1e-6])
